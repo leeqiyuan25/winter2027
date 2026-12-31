@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><meta name=robots content=noindex><title>冬夜相册</title>
 <style>body{background:radial-gradient(ellipse at bottom,#2e3956,#080d20);color:#fee2af;text-align:center;margin:0;min-height:100vh;display:grid;place-items:center;font:18px serif}h1{letter-spacing:.24em;font-weight:400}input,button{padding:14px;border-radius:25px;border:1px solid #b6ac98;font-size:16px;color:inherit;background:#121b33}button{background:#fee2af;color:#121b33;cursor:pointer}</style>
-<main>✦<h1>冬夜相册</h1><p id="msg">请打开完整链接，或输入链接中 # 后的密钥</p><form><input type=password aria-label="相册密钥" autocomplete=off><button>打开</button></form></main>
+<main>✦<h1>冬夜相册</h1><p id="msg">请打开专属链接，或手动输入相册密钥</p><form><input type=password aria-label="相册密钥" autocomplete=off><button>打开</button></form></main>
 <script>
 const f=document.querySelector('form'),m=document.querySelector('p');
 async function show(s){
@@ -10,8 +10,12 @@ try{
 const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0)),'AES-GCM',false,['decrypt']);
 const r=await fetch('winter.bin');if(!r.ok)throw Error();
 const b=new Uint8Array(await r.arrayBuffer()),data=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},k,b.subarray(12));
-history.replaceState(null,'',location.pathname);
 document.open();document.write(new TextDecoder().decode(data));document.close()
 }catch(e){f.hidden=false;m.textContent='未能打开，请检查网络和完整链接后重试'}}
-f.onsubmit=e=>{e.preventDefault();show(f.elements[0].value.trim())};if(location.hash.length>1)show(location.hash.slice(1));
+f.onsubmit=e=>{e.preventDefault();show(f.elements[0].value.trim())};
+const key=new URLSearchParams(location.search).get('k')||location.hash.slice(1);
+if(key){
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  show(key.trim());
+}
 </script></html>
